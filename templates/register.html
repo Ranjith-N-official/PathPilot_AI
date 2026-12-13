@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | PathPilot AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="{{ url_for('register') }}" class="brand">
+        PathPilot<span> AI</span>
+    </a>
+</header>
+
+<main class="container">
+    <section class="hero">
+        <span class="eyebrow">Start your journey</span>
+        <h1>Build your future.<br><span>One step at a time.</span></h1>
+        <p>Create your account and discover career opportunities that match your skills and interests.</p>
+    </section>
+
+    <section class="panel" style="max-width: 520px; margin: 0 auto;">
+        <h2>Create your account</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <label for="name">Full name</label>
+            <input type="text" id="name" name="name"
+                   placeholder="Enter your name" required>
+
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email"
+                   placeholder="Enter your email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="Create a password (minimum 8 characters)"
+                   minlength="8" required>
+
+            <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">
+                Create Account
+            </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 22px;">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login</a>
+        </p>
+    </section>
+</main>
+
+<footer>PathPilot AI · Your journey starts here.</footer>
+
+</body>
+</html>

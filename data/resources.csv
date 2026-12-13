@@ -1,0 +1,16 @@
+skill,course,platform,url,level
+python,Python for Everybody,Coursera,https://www.coursera.org/specializations/python,Beginner
+sql,SQL for Data Science,Coursera,https://www.coursera.org/learn/sql-for-data-science,Beginner
+machine learning,Machine Learning Specialization,Coursera,https://www.coursera.org/specializations/machine-learning-introduction,Intermediate
+deep learning,Deep Learning Specialization,Coursera,https://www.coursera.org/specializations/deep-learning,Advanced
+data visualization,Data Visualization with Python,Coursera,https://www.coursera.org/learn/python-for-data-visualization,Beginner
+statistics,Statistics Fundamentals,Khan Academy,https://www.khanacademy.org/math/statistics-probability,Beginner
+git,Git Documentation,Git,https://git-scm.com/doc,Beginner
+algorithms,Algorithms Course,MIT OpenCourseWare,https://ocw.mit.edu,Intermediate
+networking,Networking Fundamentals,Cisco,https://skillsforall.com,Beginner
+linux,Linux Training,Linux Foundation,https://training.linuxfoundation.org,Beginner
+model deployment,FastAPI Documentation,FastAPI,https://fastapi.tiangolo.com,Intermediate
+mathematics,Mathematics for Machine Learning,Coursera,https://www.coursera.org/specializations/mathematics-machine-learning,Intermediate
+excel,Excel Training,Microsoft,https://support.microsoft.com/excel,Beginner
+security fundamentals,Cybersecurity Training,Cisco,https://skillsforall.com,Beginner
+problem solving,Problem Solving,HackerRank,https://www.hackerrank.com/domains/algorithms,Beginner

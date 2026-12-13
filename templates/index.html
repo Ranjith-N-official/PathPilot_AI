@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathPilot AI | Career Guidance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <div>
+        <a href="{{ url_for('home') }}" class="brand">PathPilot<span> AI</span></a>
+        <p class="tagline">Your career journey starts here</p>
+    </div>
+
+    <nav class="nav-links">
+        <a class="nav-btn" href="{{ url_for('history') }}">History</a>
+        <a class="nav-btn primary" href="{{ url_for('resume') }}">Resume Analyzer</a>
+    </nav>
+    <a href="{{ url_for('logout') }}" class="nav-btn">
+    Logout
+    </a>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <span class="eyebrow">AI-powered career guidance</span>
+        <h1>Find your direction.<br><span>Build your future.</span></h1>
+        <p>
+            Discover career paths that match your skills and interests.
+            Get a personalised roadmap to move closer to your goals.
+        </p>
+    </section>
+
+    <section class="panel">
+        <h2>Build your career profile</h2>
+        <p>Tell us a little about yourself to get started.</p>
+
+        <form method="POST" action="{{ url_for('home') }}">
+
+            <div class="form-group">
+                <label for="name">Your name</label>
+                <input
+                    type="text"
+                    id="name"
+                    name="name"
+                    placeholder="Enter your name"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="skills">Your skills</label>
+                <textarea
+                    id="skills"
+                    name="skills"
+                    placeholder="Example: Python, SQL, Statistics, Problem Solving"
+                    required
+                ></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="interests">Your interests</label>
+                <textarea
+                    id="interests"
+                    name="interests"
+                    placeholder="Example: Artificial Intelligence, Data Science, Web Development"
+                    required
+                ></textarea>
+            </div>
+
+            <button type="submit" class="full-width">
+                Generate Career Recommendations →
+            </button>
+
+        </form>
+    </section>
+
+    {% if submitted %}
+
+    <section id="career-results">
+
+        <div class="section-heading">
+            <span class="eyebrow">Your results</span>
+            <h2>Recommended career paths</h2>
+            <p>Explore the careers that best match your profile.</p>
+        </div>
+
+        <div class="career-grid">
+
+            {% for item in recommendations %}
+
+            <article class="career-card">
+
+                <div class="career-head">
+                    <h3>{{ item.name }}</h3>
+                    <span class="score">{{ item.score }}% Match</span>
+                </div>
+
+                <p>{{ item.description }}</p>
+
+                <h4 class="card-subtitle">Match breakdown</h4>
+
+                <div class="match-breakdown">
+                    <div>
+                        <strong>{{ item.skill_match }}%</strong>
+                        <span>Skill match</span>
+                    </div>
+
+                    <div>
+                        <strong>{{ item.interest_match }}%</strong>
+                        <span>Interest match</span>
+                    </div>
+
+                    <div>
+                        <strong>{{ item.similarity }}%</strong>
+                        <span>Similarity</span>
+                    </div>
+                </div>
+
+                <h4 class="card-subtitle">Overall compatibility</h4>
+
+                <div class="progress-track">
+                    <div
+                        class="progress-fill"
+                        data-score="{{ item.score }}"
+                    ></div>
+                </div>
+
+                <div class="columns">
+
+                    <div>
+                        <h4>Matched skills</h4>
+                        <ul class="skill-list">
+                            {% for skill in item.matched %}
+                                <li>{{ skill }}</li>
+                            {% else %}
+                                <li>No matched skills yet</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4>Skills to develop</h4>
+                        <ul class="skill-list missing">
+                            {% for skill in item.missing %}
+                                <li>{{ skill }}</li>
+                            {% else %}
+                                <li>No missing skills</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                </div>
+
+                <div class="roadmap">
+                    <h4>Your learning roadmap</h4>
+                    <ol>
+                        {% for step in item.roadmap %}
+                            <li>{{ step }}</li>
+                        {% endfor %}
+                    </ol>
+                </div>
+
+                {% if item.resources %}
+                <div>
+                    <h4 class="card-subtitle">Recommended learning resources</h4>
+
+                    <div class="resource-list">
+                        {% for resource in item.resources %}
+                            <a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">
+                                {{ resource.course }} — {{ resource.platform }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="card-action">
+                    <form method="POST" action="{{ url_for('choose_career') }}">
+
+                        <input type="hidden" name="student_id" value="{{ student_id }}">
+                        <input type="hidden" name="career_name" value="{{ item.name }}">
+
+                        {% for skill in item.matched %}
+                            <input type="hidden" name="matched_skills" value="{{ skill }}">
+                        {% endfor %}
+
+                        {% for skill in item.missing %}
+                            <input type="hidden" name="missing_skills" value="{{ skill }}">
+                        {% endfor %}
+
+                        <button type="submit">
+                            Choose This Career →
+                        </button>
+
+                    </form>
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    PathPilot AI · Discover your potential. Plan your future.
+</footer>
+
+<script>
+    document.querySelectorAll(".progress-fill").forEach((bar) => {
+        const score = Number(bar.dataset.score) || 0;
+        bar.style.width = Math.min(100, Math.max(0, score)) + "%";
+    });
+
+    window.addEventListener("load", () => {
+        const careerResults = document.getElementById("career-results");
+        if (careerResults) {
+            careerResults.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+    });
+</script>
+
+</body>
+</html>

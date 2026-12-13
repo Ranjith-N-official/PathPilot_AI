@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Analyzer | PathPilot AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <div>
+        <a href="{{ url_for('home') }}" class="brand">PathPilot<span> AI</span></a>
+        <p class="tagline">Understand your career potential</p>
+    </div>
+
+    <nav class="nav-links">
+        <a href="{{ url_for('home') }}" class="nav-btn">Home</a>
+        <a href="{{ url_for('history') }}" class="nav-btn">History</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <span class="eyebrow">AI-powered resume analysis</span>
+        <h1>Your resume.<br><span>Your next opportunity.</span></h1>
+        <p>
+            Upload your resume to identify your skills and discover
+            career paths that align with your experience.
+        </p>
+    </section>
+
+    <section class="panel">
+
+        <h2>Analyse your resume</h2>
+        <p>Upload your PDF resume to begin the analysis.</p>
+
+        <form method="POST" enctype="multipart/form-data" action="{{ url_for('resume') }}">
+
+            <div class="upload-box">
+                <h3>Upload your resume</h3>
+                <p class="hint">Select a PDF file from your device.</p>
+
+                <input
+                    type="file"
+                    name="resume"
+                    accept=".pdf,application/pdf"
+                    required
+                >
+
+                <p class="hint">PDF format only · Maximum file size: 5 MB</p>
+            </div>
+
+            <button type="submit" class="full-width" style="margin-top: 20px;">
+                Analyse My Resume →
+            </button>
+
+        </form>
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+    </section>
+
+    {% if extracted_skills %}
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <span class="eyebrow">Resume analysis</span>
+            <h2>Skills identified</h2>
+            <p>These are the skills detected in your uploaded resume.</p>
+        </div>
+
+        <div class="panel">
+            <ul class="skill-list">
+                {% for skill in extracted_skills %}
+                    <li>{{ skill }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+    </section>
+
+    {% endif %}
+
+    {% if results %}
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <span class="eyebrow">Career compatibility</span>
+            <h2>Explore your career matches</h2>
+            <p>Compare your current skills with the requirements of different careers.</p>
+        </div>
+
+        <div class="career-grid">
+
+            {% for item in results %}
+
+            <article class="career-card">
+
+                <div class="career-head">
+                    <h3>{{ item.name }}</h3>
+                    <span class="score">{{ item.score }}% Match</span>
+                </div>
+
+                <h4 class="card-subtitle">Compatibility score</h4>
+
+                <div class="progress-track">
+                    <div class="progress-fill" data-score="{{ item.score }}"></div>
+                </div>
+
+                <div class="columns">
+
+                    <div>
+                        <h4>Matched skills</h4>
+                        <ul class="skill-list">
+                            {% for skill in item.matched %}
+                                <li>{{ skill }}</li>
+                            {% else %}
+                                <li>No matched skills</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4>Skills to improve</h4>
+                        <ul class="skill-list missing">
+                            {% for skill in item.missing %}
+                                <li>{{ skill }}</li>
+                            {% else %}
+                                <li>No missing skills</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    PathPilot AI · Turn your skills into opportunities.
+</footer>
+
+<script>
+    document.querySelectorAll(".progress-fill").forEach(bar => {
+        const score = Number(bar.dataset.score) || 0;
+        bar.style.width = Math.min(100, Math.max(0, score)) + "%";
+    });
+</script>
+
+</body>
+</html>

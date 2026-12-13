@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard | PathPilot AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <div>
+        <a href="{{ url_for('home') }}" class="brand">PathPilot<span> AI</span></a>
+        <p class="tagline">Your personal career dashboard</p>
+    </div>
+
+    <nav class="nav-links">
+        <a href="{{ url_for('home') }}" class="nav-btn">Home</a>
+        <a href="{{ url_for('history') }}" class="nav-btn">History</a>
+    </nav>
+    <a href="{{ url_for('logout') }}" class="nav-btn">
+    Logout
+    </a>
+</header>
+
+<main class="container">
+
+    <section class="dashboard-welcome">
+        <span class="eyebrow">Your learning workspace</span>
+        <h1>Welcome back, {{ student.name }}.</h1>
+        <p>Keep building your skills and making progress towards your career goal.</p>
+    </section>
+
+    <section class="panel">
+        <span class="eyebrow">Selected career</span>
+        <h2>{{ goal.career_name }}</h2>
+        <p>Your chosen career path. Follow your milestones and track your learning progress.</p>
+    </section>
+
+    <section class="stat-grid">
+
+        <div class="stat-card">
+            <span>Overall learning progress</span>
+            <strong>{{ progress }}%</strong>
+            <div class="progress-track">
+                <div class="progress-fill" data-score="{{ progress }}"></div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <span>Skills completed</span>
+            <strong>{{ skills|selectattr("status", "equalto", "Completed")|list|length }}</strong>
+            <small>Out of {{ skills|length }} tracked skills</small>
+        </div>
+
+        <div class="stat-card">
+            <span>Milestones completed</span>
+            <strong>{{ milestones|selectattr("status", "equalto", "Completed")|list|length }}</strong>
+            <small>Out of {{ milestones|length }} milestones</small>
+        </div>
+
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Skill progress tracker</h2>
+        <p>Update your learning status as you improve each skill.</p>
+
+        {% if skills %}
+        <div class="dashboard-grid">
+
+            {% for skill in skills %}
+
+            <article class="milestone-card">
+                <h3>{{ skill.skill }}</h3>
+                <p>Track your progress in this skill.</p>
+
+                <form method="POST" action="{{ url_for('update_skill') }}" class="status-form">
+
+                    <input type="hidden" name="student_id" value="{{ student.id }}">
+                    <input type="hidden" name="skill" value="{{ skill.skill }}">
+
+                    <label for="skill-status-{{ loop.index }}">Learning status</label>
+
+                    <select id="skill-status-{{ loop.index }}" name="status">
+                        <option value="Not Started" {% if skill.status == "Not Started" %}selected{% endif %}>Not Started</option>
+                        <option value="Learning" {% if skill.status == "Learning" %}selected{% endif %}>Learning</option>
+                        <option value="Completed" {% if skill.status == "Completed" %}selected{% endif %}>Completed</option>
+                    </select>
+
+                    <button type="submit">Update Progress</button>
+
+                </form>
+            </article>
+
+            {% endfor %}
+
+        </div>
+        {% else %}
+        <div class="empty-state">
+            No skills are being tracked yet.
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Learning roadmap</h2>
+        <p>Complete these milestones to move towards your selected career.</p>
+
+        {% if milestones %}
+        <div class="dashboard-grid">
+
+            {% for milestone in milestones %}
+
+            <article class="milestone-card">
+
+                <span class="eyebrow">Milestone {{ loop.index }}</span>
+
+                <h3>{{ milestone.title }}</h3>
+
+                <form method="POST" action="{{ url_for('update_milestone_route') }}" class="status-form">
+
+                    <input type="hidden" name="student_id" value="{{ student.id }}">
+                    <input type="hidden" name="milestone_id" value="{{ milestone.id }}">
+
+                    <label for="milestone-status-{{ loop.index }}">Milestone status</label>
+
+                    <select id="milestone-status-{{ loop.index }}" name="status">
+                        <option value="Not Started" {% if milestone.status == "Not Started" %}selected{% endif %}>Not Started</option>
+                        <option value="In Progress" {% if milestone.status == "In Progress" %}selected{% endif %}>In Progress</option>
+                        <option value="Completed" {% if milestone.status == "Completed" %}selected{% endif %}>Completed</option>
+                    </select>
+
+                    <button type="submit">Update Milestone</button>
+
+                </form>
+
+                {% if milestone.resources %}
+                <div>
+                    <h4 class="card-subtitle">Learning resources</h4>
+
+                    <div class="resource-list">
+                        {% for resource in milestone.resources %}
+                            <a href="{{ resource.url }}" target="_blank" rel="noopener noreferrer">
+                                {{ resource.course }} — {{ resource.platform }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+        {% else %}
+        <div class="empty-state">
+            No learning milestones found.
+        </div>
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    PathPilot AI · Your progress, your future.
+</footer>
+
+<script>
+    document.querySelectorAll(".progress-fill").forEach(bar => {
+        const score = Number(bar.dataset.score) || 0;
+        bar.style.width = Math.min(100, Math.max(0, score)) + "%";
+    });
+</script>
+
+</body>
+</html>

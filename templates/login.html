@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | PathPilot AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="{{ url_for('login') }}" class="brand">
+        PathPilot<span> AI</span>
+    </a>
+</header>
+
+<main class="container">
+    <section class="hero">
+        <span class="eyebrow">Welcome back</span>
+        <h1>Your career journey<br><span>continues here.</span></h1>
+        <p>Log in to access your personalized career recommendations and learning progress.</p>
+    </section>
+
+    <section class="panel" style="max-width: 520px; margin: 0 auto;">
+        <h2>Login to your account</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email"
+                   placeholder="Enter your email" required>
+
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password"
+                   placeholder="Enter your password" required>
+
+            <button type="submit" class="btn" style="width: 100%; margin-top: 20px;">
+                Login
+            </button>
+        </form>
+
+        <p style="text-align: center; margin-top: 22px;">
+            Don't have an account?
+            <a href="{{ url_for('register') }}">Create an account</a>
+        </p>
+    </section>
+</main>
+
+<footer>PathPilot AI · Find your direction.</footer>
+
+</body>
+</html>

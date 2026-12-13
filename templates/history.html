@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile History | PathPilot AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<header class="topbar">
+    <div>
+        <a href="{{ url_for('home') }}" class="brand">PathPilot<span> AI</span></a>
+        <p class="tagline">Your career journey, saved in one place</p>
+    </div>
+
+    <nav class="nav-links">
+        <a href="{{ url_for('home') }}" class="nav-btn">Home</a>
+        <a href="{{ url_for('resume') }}" class="nav-btn primary">Resume Analyzer</a>
+    </nav>
+    <a href="{{ url_for('logout') }}" class="nav-btn">
+    Logout
+    </a>
+</header>
+
+<main class="container">
+
+    <section class="hero">
+        <span class="eyebrow">Your activity</span>
+        <h1>Your career journey.<br><span>All in one place.</span></h1>
+        <p>
+            Review your saved profiles and revisit the skills and interests
+            you submitted to PathPilot AI.
+        </p>
+    </section>
+
+    <section class="section-heading">
+        <h2>Saved student profiles</h2>
+        <p>Your previously submitted career profiles.</p>
+    </section>
+
+    {% if students %}
+
+    <div class="history-grid">
+
+        {% for student in students %}
+
+        <article class="profile-card">
+
+            <span class="eyebrow">Saved profile {{ loop.index }}</span>
+
+            <h3>{{ student.name }}</h3>
+
+            <p>Created: {{ student.created_at }}</p>
+
+            <div class="roadmap">
+                <h4>Skills</h4>
+                <ul class="skill-list">
+                    {% for skill in student.skills %}
+                        <li>{{ skill }}</li>
+                    {% else %}
+                        <li>No skills recorded</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="roadmap">
+                <h4>Interests</h4>
+                <ul class="skill-list">
+                    {% for interest in student.interests %}
+                        <li>{{ interest }}</li>
+                    {% else %}
+                        <li>No interests recorded</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-state">
+        <h3>No saved profiles yet</h3>
+        <p>Create your first career profile to see it here.</p>
+        <a href="{{ url_for('home') }}" class="btn" style="margin-top: 18px;">
+            Create My Profile →
+        </a>
+    </div>
+
+    {% endif %}
+
+</main>
+
+<footer>
+    PathPilot AI · Every journey begins with a direction.
+</footer>
+
+</body>
+</html>

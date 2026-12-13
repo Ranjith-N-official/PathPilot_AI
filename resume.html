@@ -1,0 +1,104 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Analyser | PathPilot AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <header class="topbar">
+        <a class="brand" href="/">PathPilot <span>AI</span></a>
+        <a href="/">Home</a>
+    </header>
+
+    <main class="container">
+
+        <section class="hero">
+            <p class="eyebrow">RESUME INTELLIGENCE</p>
+            <h1>Analyse your <span>resume.</span></h1>
+            <p class="intro">
+                Upload your resume to identify your skills and discover
+                which career requirements you already meet.
+            </p>
+        </section>
+
+        <section class="panel">
+            <h2>Upload your resume</h2>
+
+            <form method="POST" enctype="multipart/form-data">
+                <label for="resume">Choose PDF resume</label>
+                <input
+                    type="file"
+                    id="resume"
+                    name="resume"
+                    accept=".pdf,application/pdf"
+                    required
+                >
+
+                <button type="submit">Analyse Resume →</button>
+            </form>
+
+            <p class="hint">PDF only. Maximum file size: 5 MB.</p>
+        </section>
+
+        {% if error %}
+            <section class="panel">
+                <p>{{ error }}</p>
+            </section>
+        {% endif %}
+
+        {% if extracted_skills %}
+            <section class="results">
+                <h2>Skills identified</h2>
+
+                <ul class="skill-list good">
+                    {% for skill in extracted_skills %}
+                        <li>{{ skill }}</li>
+                    {% endfor %}
+                </ul>
+
+                <h2>Career compatibility</h2>
+
+                {% for item in results %}
+                    <article class="career-card">
+                        <div class="career-head">
+                            <h3>{{ item.name }}</h3>
+                            <div class="score">
+                                {{ item.score }}%
+                                <small>skill coverage</small>
+                            </div>
+                        </div>
+
+                        <div class="progress-track">
+                            <progress
+                                class="progress-fill"
+                                max="100"
+                                value="{{ item.score }}"
+                                aria-label="{{ item.name }} skill coverage">
+                                {{ item.score }}%
+                            </progress>
+                        </div>
+
+                        <h4>Skills identified in resume</h4>
+                        <p>
+                            {{ item.matched | join(", ") if item.matched else "None identified" }}
+                        </p>
+
+                        <h4>Skills to develop</h4>
+                        <p>
+                            {{ item.missing | join(", ") if item.missing else "No missing listed skills" }}
+                        </p>
+                    </article>
+                {% endfor %}
+            </section>
+        {% endif %}
+
+    </main>
+
+    <footer>PathPilot AI · Resume analysis prototype</footer>
+
+</body>
+</html>
